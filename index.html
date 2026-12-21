@@ -255,6 +255,34 @@
       margin-top: 10px;
     }
 
+    .btn-to-memo {
+      appearance: none;
+      margin-top: 12px;
+      width: 100%;
+      border: 1px solid rgba(0, 178, 255, 0.45);
+      background: rgba(0, 178, 255, 0.12);
+      color: #66d1ff;
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn-to-memo:hover {
+      background: rgba(0, 178, 255, 0.22);
+      border-color: rgba(0, 178, 255, 0.75);
+    }
+
+    .btn-to-memo:active {
+      transform: scale(0.98);
+    }
+
     /* セクション見出し */
     .section-title {
       font-size: 1.05rem;
@@ -755,6 +783,13 @@
             <span class="search-dot"></span>Filmarks
           </button>
         </div>
+        <button type="button" class="btn-to-memo" id="goToMemoBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <polyline points="19 12 12 19 5 12"></polyline>
+          </svg>
+          気になる作品メモへ移動
+        </button>
         <p class="search-hint">※ どの配信サービスで見られるか一括で確認したい場合は「Filmarks」ボタンが便利です。</p>
       </section>
 
@@ -868,7 +903,7 @@
       </section>
 
       <!-- 気になる作品メモ欄 -->
-      <section class="memo-section" aria-label="気になる作品メモ">
+      <section id="memoSection" class="memo-section" aria-label="気になる作品メモ">
         <h2 class="section-title">
           気になる作品メモ
           <span class="sub">ブラウザに自動保存</span>
@@ -949,6 +984,8 @@
       const searchQueryInput = document.getElementById('searchQueryInput');
       const clearSearchBtn = document.getElementById('clearSearchBtn');
       const searchVodBtns = document.querySelectorAll('[data-search-service]');
+      const goToMemoBtn = document.getElementById('goToMemoBtn');
+      const memoSection = document.getElementById('memoSection');
 
       let currentFilter = 'all';
       let memos = loadMemos();
@@ -1172,6 +1209,22 @@
       clearSearchBtn.addEventListener('click', () => {
         searchQueryInput.value = '';
         searchQueryInput.focus();
+      });
+
+      // 気になる作品メモへ移動ボタン
+      goToMemoBtn.addEventListener('click', () => {
+        const query = searchQueryInput.value.trim();
+        memoSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        setTimeout(() => {
+          if (query) {
+            titleInput.value = query;
+            noteInput.focus();
+            showToast('作品名をメモ欄に入力しました');
+          } else {
+            titleInput.focus();
+          }
+        }, 300);
       });
 
       // ランキングカードをタップしたときも最終チェック日時を自動更新
