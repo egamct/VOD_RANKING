@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0b0f19">
+  <title>VODランキング</title>
+  <style>
+    /* 基本リセット＆ダークモード変数 */
+    :root {
+      --bg-base: #0b0f19;
+      --bg-surface: #141b2d;
+      --bg-surface-hover: #1c253d;
+      --bg-input: #0f1523;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent-netflix: #E50914;
+      --accent-unext: #00B2FF;
+      --accent-prime: #00A8E1;
+      --accent-tver: #00BFA5;
+      --accent-abema: #FFE200;
+      --accent-filmarks: #F5C518;
+      --accent-other: #8b5cf6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", Meiryo, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(0, 178, 255, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(229, 9, 20, 0.08) 0%, transparent 45%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 24px);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* ヘッダー */
+    header {
+      background: rgba(20, 27, 45, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 24px;
+      }
+    }
+
+    .header-title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .check-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    @media (min-width: 640px) {
+      .check-status {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        background: transparent;
+        border: none;
+        padding: 0;
+      }
+    }
+
+    .last-checked-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .last-checked-text strong {
+      color: var(--text-main);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .btn-refresh {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #1f2a44;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-refresh:hover {
+      background: #283657;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-refresh:active {
+      transform: scale(0.96);
+    }
+
+    /* 横断検索セクション */
+    .search-section {
+      background: rgba(20, 27, 45, 0.9);
+      border: 1px solid rgba(0, 178, 255, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-bar .input-field {
+      flex: 1;
+      font-size: 1rem;
+    }
+
+    .btn-clear-search {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 0 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-clear-search:hover {
+      background: #222d47;
+      color: var(--text-main);
+    }
+
+    .search-buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .search-buttons-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 840px) {
+      .search-buttons-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    .btn-search-vod {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-search-vod:hover {
+      border-color: var(--s-accent, rgba(255, 255, 255, 0.35));
+      background: #1a2338;
+    }
+
+    .btn-search-vod:active {
+      transform: scale(0.96);
+    }
+
+    .search-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--s-accent, #ffffff);
+      flex-shrink: 0;
+    }
+
+    .search-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    /* セクション見出し */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .section-title span.sub {
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* ランキングカードグリッド */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    @media (min-width: 600px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .cards-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .vod-card {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .vod-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent, #ffffff);
+    }
+
+    .vod-card:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-brand {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    .card-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--card-accent);
+      border: 1px solid var(--card-accent);
+      white-space: nowrap;
+      opacity: 0.95;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--card-accent);
+      color: var(--btn-text, #ffffff);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-open:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-open:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sublink {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-sublink:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* 各サービスごとのアクセントカラー定義 */
+    .card-netflix { --card-accent: var(--accent-netflix); --btn-text: #ffffff; }
+    .card-unext { --card-accent: var(--accent-unext); --btn-text: #041018; }
+    .card-prime { --card-accent: var(--accent-prime); --btn-text: #041018; }
+    .card-tver { --card-accent: var(--accent-tver); --btn-text: #031512; }
+    .card-abema { --card-accent: var(--accent-abema); --btn-text: #111111; }
+    .card-filmarks { --card-accent: var(--accent-filmarks); --btn-text: #141100; }
+
+    /* メモセクション */
+    .memo-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .memo-section {
+        padding: 24px;
+      }
+    }
+
+    .memo-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    @media (min-width: 640px) {
+      .memo-form {
+        grid-template-columns: 2fr 1.2fr;
+      }
+      .memo-form-full {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 12px;
+      }
+    }
+
+    .memo-form-full {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .memo-form-full {
+        flex-direction: row;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-unext);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-dim);
+    }
+
+    .btn-add {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #00B2FF, #0077FF);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-add:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-add:active {
+      transform: scale(0.97);
+    }
+
+    /* フィルタータブ */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--text-main);
+      color: #0b0f19;
+      border-color: var(--text-main);
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      margin-left: 4px;
+      opacity: 0.75;
+    }
+
+    /* メモリスト */
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .memo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      transition: opacity 0.2s ease, background 0.15s ease;
+    }
+
+    .memo-item.watched {
+      opacity: 0.55;
+      background: rgba(15, 21, 35, 0.5);
+    }
+
+    .memo-checkbox {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      accent-color: #00BFA5;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .memo-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .memo-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .service-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-netflix { background: rgba(229, 9, 20, 0.2); color: #ff6b72; border: 1px solid rgba(229, 9, 20, 0.45); }
+    .badge-unext { background: rgba(0, 178, 255, 0.18); color: #66d1ff; border: 1px solid rgba(0, 178, 255, 0.45); }
+    .badge-prime { background: rgba(0, 168, 225, 0.18); color: #5ccfff; border: 1px solid rgba(0, 168, 225, 0.45); }
+    .badge-tver { background: rgba(0, 191, 165, 0.18); color: #5cebd6; border: 1px solid rgba(0, 191, 165, 0.45); }
+    .badge-abema { background: rgba(255, 226, 0, 0.18); color: #fff066; border: 1px solid rgba(255, 226, 0, 0.45); }
+    .badge-other { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.45); }
+
+    .memo-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .memo-item.watched .memo-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .memo-note {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .memo-date {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    .btn-delete {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      color: #ff6b72;
+      background: rgba(229, 9, 20, 0.12);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ヘッダー -->
+    <header>
+      <div class="header-title-group">
+        <h1>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00B2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="7" width="20" height="15" rx="3" ry="3"></rect>
+            <polyline points="17 2 12 7 7 2"></polyline>
+          </svg>
+          VODランキング
+        </h1>
+        <p>各動画配信サービスの最新ランキング</p>
+      </div>
+      <div class="check-status">
+        <div class="last-checked-text">
+          最終チェック:<strong id="lastCheckedDisplay">未記録</strong>
+        </div>
+        <button type="button" class="btn-refresh" id="updateCheckBtn" title="現在時刻で最終チェック日時を更新">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          チェック時刻を更新
+        </button>
+      </div>
+    </header>
+
+    <!-- ランキング直通カード一覧 -->
+    <main>
+      <!-- 横断検索バー -->
+      <section class="search-section" aria-label="VOD横断検索">
+        <h2 class="section-title" style="margin-bottom: 10px;">
+          作品名で検索
+          <span class="sub">入力して各ボタンをタップ</span>
+        </h2>
+        <div class="search-bar">
+          <input
+            type="search"
+            id="searchQueryInput"
+            class="input-field"
+            placeholder="映画・ドラマ・アニメ名を入力（例：地面師たち）"
+            autocomplete="off"
+          >
+          <button type="button" class="btn-clear-search" id="clearSearchBtn">クリア</button>
+        </div>
+        <div class="search-buttons-grid">
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-netflix);" data-search-service="netflix">
+            <span class="search-dot"></span>Netflix
+          </button>
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-unext);" data-search-service="unext">
+            <span class="search-dot"></span>U-NEXT
+          </button>
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-prime);" data-search-service="prime">
+            <span class="search-dot"></span>Prime見放題
+          </button>
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-tver);" data-search-service="tver">
+            <span class="search-dot"></span>TVer
+          </button>
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-abema);" data-search-service="abema">
+            <span class="search-dot"></span>ABEMA
+          </button>
+          <button type="button" class="btn-search-vod" style="--s-accent: var(--accent-filmarks);" data-search-service="filmarks">
+            <span class="search-dot"></span>Filmarks
+          </button>
+        </div>
+        <p class="search-hint">※ どの配信サービスで見られるか一括で確認したい場合は「Filmarks」ボタンが便利です。</p>
+      </section>
+
+      <h2 class="section-title">
+        ランキング直通リンク
+        <span class="sub">すべて新規タブで開きます</span>
+      </h2>
+
+      <section class="cards-grid" aria-label="VODランキング一覧">
+        <!-- 1. Netflix -->
+        <article class="vod-card card-netflix">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">Netflix</div>
+              <span class="card-badge">週間TOP10</span>
+            </div>
+            <p class="card-desc">日本の週間TOP10（映画・TV番組）</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://www.netflix.com/tudum/top10/japan" target="_blank" rel="noopener noreferrer" data-vod-link>
+              ランキングを開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- 2. U-NEXT -->
+        <article class="vod-card card-unext">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">U-NEXT</div>
+              <span class="card-badge">総合人気</span>
+            </div>
+            <p class="card-desc">総合人気ランキング（映画・ドラマ・アニメ）</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://video.unext.jp/ranking" target="_blank" rel="noopener noreferrer" data-vod-link>
+              ランキングを開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- 3. Amazonプライム・ビデオ -->
+        <article class="vod-card card-prime">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">Amazonプライム・ビデオ</div>
+              <span class="card-badge">見放題TOP</span>
+            </div>
+            <p class="card-desc">プライム会員特典（見放題）の人気ランキング</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://www.amazon.co.jp/gp/video/storefront?filterId=OFFER_FILTER%3DPRIME" target="_blank" rel="noopener noreferrer" data-vod-link>
+              見放題トップ・人気順を開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- 4. TVer -->
+        <article class="vod-card card-tver">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">TVer</div>
+              <span class="card-badge">見逃し</span>
+            </div>
+            <p class="card-desc">民放テレビ番組の見逃しランキング</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://tver.jp/rankings" target="_blank" rel="noopener noreferrer" data-vod-link>
+              ランキングを開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- 5. ABEMA -->
+        <article class="vod-card card-abema">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">ABEMA</div>
+              <span class="card-badge">人気番組</span>
+            </div>
+            <p class="card-desc">総合ランキング・人気番組</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://abema.tv/video/genre/ranking" target="_blank" rel="noopener noreferrer" data-vod-link>
+              ランキングを開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- 6. Filmarks -->
+        <article class="vod-card card-filmarks">
+          <div>
+            <div class="card-header">
+              <div class="card-brand">Filmarks</div>
+              <span class="card-badge">横断チェック</span>
+            </div>
+            <p class="card-desc">各VODのトレンド・評価をまとめて確認</p>
+          </div>
+          <div class="card-actions">
+            <a class="btn-open" href="https://filmarks.com/list/trend" target="_blank" rel="noopener noreferrer" data-vod-link>
+              トレンド一覧を開く
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- 気になる作品メモ欄 -->
+      <section class="memo-section" aria-label="気になる作品メモ">
+        <h2 class="section-title">
+          気になる作品メモ
+          <span class="sub">ブラウザに自動保存</span>
+        </h2>
+
+        <form id="memoForm" class="memo-form">
+          <input
+            type="text"
+            id="titleInput"
+            class="input-field"
+            placeholder="作品タイトル（例：〇〇のシーズン2）"
+            required
+            autocomplete="off"
+          >
+          <select id="serviceInput" class="input-field" aria-label="配信サービス">
+            <option value="Netflix">Netflix</option>
+            <option value="U-NEXT">U-NEXT</option>
+            <option value="Amazonプライム・ビデオ">Amazonプライム・ビデオ</option>
+            <option value="TVer">TVer</option>
+            <option value="ABEMA">ABEMA</option>
+            <option value="その他">その他</option>
+          </select>
+          <div class="memo-form-full">
+            <input
+              type="text"
+              id="noteInput"
+              class="input-field"
+              placeholder="一言メモ（任意：第3話まで観た、週末に観るなど）"
+              autocomplete="off"
+            >
+            <button type="submit" class="btn-add">追加</button>
+          </div>
+        </form>
+
+        <!-- フィルタータブ -->
+        <div class="filter-tabs" role="tablist" aria-label="表示フィルター">
+          <button type="button" class="tab-btn active" data-filter="all" role="tab" aria-selected="true">
+            すべて<span class="tab-count" id="countAll">(0)</span>
+          </button>
+          <button type="button" class="tab-btn" data-filter="unwatched" role="tab" aria-selected="false">
+            未視聴<span class="tab-count" id="countUnwatched">(0)</span>
+          </button>
+          <button type="button" class="tab-btn" data-filter="watched" role="tab" aria-selected="false">
+            視聴済み<span class="tab-count" id="countWatched">(0)</span>
+          </button>
+        </div>
+
+        <!-- メモ一覧 -->
+        <ul id="memoList" class="memo-list"></ul>
+      </section>
+    </main>
+
+    <footer>
+      ※ メモと最終チェック日時はお使いのブラウザ（localStorage）にのみ保存されます。
+    </footer>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_CHECKED = 'vod_portal_last_checked';
+      const STORAGE_KEY_MEMOS = 'vod_portal_memos';
+
+      const lastCheckedDisplay = document.getElementById('lastCheckedDisplay');
+      const updateCheckBtn = document.getElementById('updateCheckBtn');
+      const memoForm = document.getElementById('memoForm');
+      const titleInput = document.getElementById('titleInput');
+      const serviceInput = document.getElementById('serviceInput');
+      const noteInput = document.getElementById('noteInput');
+      const memoList = document.getElementById('memoList');
+      const filterBtns = document.querySelectorAll('.tab-btn');
+      const countAll = document.getElementById('countAll');
+      const countUnwatched = document.getElementById('countUnwatched');
+      const countWatched = document.getElementById('countWatched');
+      const toastEl = document.getElementById('toast');
+      const searchQueryInput = document.getElementById('searchQueryInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const searchVodBtns = document.querySelectorAll('[data-search-service]');
+
+      let currentFilter = 'all';
+      let memos = loadMemos();
+      let toastTimer = null;
+
+      // 日時フォーマット（YYYY/MM/DD HH:MM）
+      function formatDate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        return `${y}/${m}/${d} ${hh}:${mm}`;
+      }
+
+      // トースト表示
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 2200);
+      }
+
+      // 最終チェック日時の保存と表示
+      function updateLastChecked(showMessage) {
+        const formatted = formatDate(new Date());
+        try {
+          localStorage.setItem(STORAGE_KEY_CHECKED, formatted);
+        } catch (e) {
+          console.warn('localStorageへの保存に失敗しました:', e);
+        }
+        lastCheckedDisplay.textContent = formatted;
+        if (showMessage) {
+          showToast('最終チェック日時を更新しました');
+        }
+      }
+
+      function initLastChecked() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY_CHECKED);
+          lastCheckedDisplay.textContent = saved ? saved : '未記録';
+        } catch (e) {
+          lastCheckedDisplay.textContent = '未記録';
+        }
+      }
+
+      // メモの読み込み・保存
+      function loadMemos() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_MEMOS);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveMemos() {
+        try {
+          localStorage.setItem(STORAGE_KEY_MEMOS, JSON.stringify(memos));
+        } catch (e) {
+          showToast('保存に失敗しました（容量または設定をご確認ください）');
+        }
+      }
+
+      // サービス名に応じたバッジクラスを返す
+      function getServiceBadgeClass(service) {
+        switch (service) {
+          case 'Netflix': return 'badge-netflix';
+          case 'U-NEXT': return 'badge-unext';
+          case 'Amazonプライム・ビデオ': return 'badge-prime';
+          case 'TVer': return 'badge-tver';
+          case 'ABEMA': return 'badge-abema';
+          default: return 'badge-other';
+        }
+      }
+
+      // カウント更新＆リスト描画
+      function renderMemos() {
+        const total = memos.length;
+        const watchedCount = memos.filter(m => m.watched).length;
+        const unwatchedCount = total - watchedCount;
+
+        countAll.textContent = `(${total})`;
+        countUnwatched.textContent = `(${unwatchedCount})`;
+        countWatched.textContent = `(${watchedCount})`;
+
+        const filtered = memos.filter(m => {
+          if (currentFilter === 'unwatched') return !m.watched;
+          if (currentFilter === 'watched') return m.watched;
+          return true;
+        });
+
+        memoList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+          if (total === 0) {
+            empty.textContent = 'まだメモはありません。ランキングで見つけた作品を上のフォームから追加してみましょう。';
+          } else if (currentFilter === 'unwatched') {
+            empty.textContent = '未視聴の作品はありません。';
+          } else {
+            empty.textContent = '視聴済みの作品はありません。';
+          }
+          memoList.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(item => {
+          const li = document.createElement('li');
+          li.className = `memo-item${item.watched ? ' watched' : ''}`;
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'memo-checkbox';
+          checkbox.checked = !!item.watched;
+          checkbox.setAttribute('aria-label', `${item.title}を視聴済みにする`);
+          checkbox.addEventListener('change', () => {
+            item.watched = checkbox.checked;
+            saveMemos();
+            renderMemos();
+          });
+
+          const content = document.createElement('div');
+          content.className = 'memo-content';
+
+          const top = document.createElement('div');
+          top.className = 'memo-top';
+
+          const badge = document.createElement('span');
+          badge.className = `service-badge ${getServiceBadgeClass(item.service)}`;
+          badge.textContent = item.service;
+
+          const title = document.createElement('span');
+          title.className = 'memo-title';
+          title.textContent = item.title;
+
+          top.appendChild(badge);
+          top.appendChild(title);
+          content.appendChild(top);
+
+          if (item.note) {
+            const note = document.createElement('div');
+            note.className = 'memo-note';
+            note.textContent = item.note;
+            content.appendChild(note);
+          }
+
+          if (item.createdAt) {
+            const dateEl = document.createElement('div');
+            dateEl.className = 'memo-date';
+            dateEl.textContent = `追加: ${item.createdAt}`;
+            content.appendChild(dateEl);
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-delete';
+          delBtn.setAttribute('aria-label', `${item.title}を削除`);
+          delBtn.innerHTML = '&#x2715;';
+          delBtn.addEventListener('click', () => {
+            memos = memos.filter(m => m.id !== item.id);
+            saveMemos();
+            renderMemos();
+            showToast('メモを削除しました');
+          });
+
+          li.appendChild(checkbox);
+          li.appendChild(content);
+          li.appendChild(delBtn);
+          memoList.appendChild(li);
+        });
+      }
+
+      // イベント登録
+      updateCheckBtn.addEventListener('click', () => updateLastChecked(true));
+
+      // 横断検索URLマップ
+      const searchUrlBuilders = {
+        netflix: q => `https://www.netflix.com/search?q=${encodeURIComponent(q)}`,
+        unext: q => `https://video.unext.jp/freeword?query=${encodeURIComponent(q)}`,
+        prime: q => `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&i=instant-video&rh=n%3A3535604051%2Cp_n_ways_to_watch%3A12006281051`,
+        tver: q => `https://tver.jp/search/${encodeURIComponent(q)}`,
+        abema: q => `https://abema.tv/search?q=${encodeURIComponent(q)}`,
+        filmarks: q => `https://filmarks.com/search/movies?q=${encodeURIComponent(q)}`
+      };
+
+      // 各VOD検索ボタンのクリック処理
+      searchVodBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const query = searchQueryInput.value.trim();
+          if (!query) {
+            showToast('先に作品名を入力してください');
+            searchQueryInput.focus();
+            return;
+          }
+          const service = btn.dataset.searchService;
+          const builder = searchUrlBuilders[service];
+          if (!builder) return;
+          updateLastChecked(false);
+          window.open(builder(query), '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      // 検索ボックスでEnterを押したらFilmarks（横断確認）を開く
+      searchQueryInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const query = searchQueryInput.value.trim();
+          if (!query) return;
+          updateLastChecked(false);
+          window.open(searchUrlBuilders.filmarks(query), '_blank', 'noopener,noreferrer');
+        }
+      });
+
+      // 検索クリアボタン
+      clearSearchBtn.addEventListener('click', () => {
+        searchQueryInput.value = '';
+        searchQueryInput.focus();
+      });
+
+      // ランキングカードをタップしたときも最終チェック日時を自動更新
+      document.querySelectorAll('[data-vod-link]').forEach(link => {
+        link.addEventListener('click', () => {
+          updateLastChecked(false);
+        });
+      });
+
+      // メモ追加フォーム
+      memoForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const title = titleInput.value.trim();
+        if (!title) return;
+
+        const newMemo = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          title: title,
+          service: serviceInput.value,
+          note: noteInput.value.trim(),
+          watched: false,
+          createdAt: formatDate(new Date())
+        };
+
+        memos.unshift(newMemo);
+        saveMemos();
+
+        titleInput.value = '';
+        noteInput.value = '';
+        titleInput.focus();
+
+        // 「視聴済み」タブで追加した直後は見えなくなるため「すべて」または「未視聴」へ切り替え
+        if (currentFilter === 'watched') {
+          currentFilter = 'all';
+          filterBtns.forEach(b => {
+            const isAll = b.dataset.filter === 'all';
+            b.classList.toggle('active', isAll);
+            b.setAttribute('aria-selected', String(isAll));
+          });
+        }
+
+        renderMemos();
+        showToast('気になる作品を追加しました');
+      });
+
+      // フィルタータブ切り替え
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          filterBtns.forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          renderMemos();
+        });
+      });
+
+      // 初期描画
+      initLastChecked();
+      renderMemos();
+    })();
+  </script>
+</body>
+</html>
