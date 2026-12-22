@@ -65,7 +65,7 @@
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
-      padding: 20px;
+      padding: 18px 16px;
       margin-bottom: 24px;
       box-shadow: var(--shadow-card);
       display: flex;
@@ -75,60 +75,89 @@
 
     @media (min-width: 640px) {
       header {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 22px 24px;
+        padding: 20px 24px;
       }
     }
 
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-group {
+      min-width: 0;
+    }
+
     .header-title-group h1 {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .header-title-group p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 4px;
+    }
+
+    .btn-settings {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-settings:hover {
+      background: #1f2a44;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-settings:active {
+      transform: scale(0.96);
     }
 
     .check-status {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 8px 12px;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 10px 14px;
-    }
-
-    @media (min-width: 640px) {
-      .check-status {
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-        background: transparent;
-        border: none;
-        padding: 0;
-      }
+      padding: 10px 12px;
+      width: 100%;
     }
 
     .last-checked-text {
       font-size: 0.78rem;
       color: var(--text-muted);
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
     }
 
     .last-checked-text strong {
       color: var(--text-main);
       font-weight: 600;
-      margin-left: 4px;
     }
 
     .btn-refresh {
@@ -136,16 +165,17 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: #1f2a44;
       color: var(--text-main);
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .btn-refresh:hover {
@@ -695,13 +725,162 @@
       opacity: 0;
       pointer-events: none;
       transition: transform 0.25s ease, opacity 0.25s ease;
-      z-index: 100;
+      z-index: 200;
       white-space: nowrap;
     }
 
     .toast.show {
       transform: translateX(-50%) translateY(0);
       opacity: 1;
+    }
+
+    /* 設定・バックアップモーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-modal-close {
+      appearance: none;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-modal-close:hover {
+      background: #222d47;
+      color: var(--text-main);
+    }
+
+    .modal-info-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .modal-info-box strong {
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-backup-save,
+    .btn-backup-restore {
+      appearance: none;
+      width: 100%;
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-backup-save {
+      border: none;
+      background: linear-gradient(135deg, #00B2FF, #0077FF);
+      color: #ffffff;
+    }
+
+    .btn-backup-save:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-backup-restore {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: var(--bg-input);
+      color: var(--text-main);
+    }
+
+    .btn-backup-restore:hover {
+      background: #1f2a44;
+    }
+
+    .btn-backup-save:active,
+    .btn-backup-restore:active {
+      transform: scale(0.98);
+    }
+
+    .modal-note {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      margin-top: 14px;
+      line-height: 1.5;
     }
 
     footer {
@@ -721,22 +900,31 @@
   <div class="container">
     <!-- ヘッダー -->
     <header>
-      <div class="header-title-group">
-        <h1>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00B2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="7" width="20" height="15" rx="3" ry="3"></rect>
-            <polyline points="17 2 12 7 7 2"></polyline>
+      <div class="header-top">
+        <div class="header-title-group">
+          <h1>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00B2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="15" rx="3" ry="3"></rect>
+              <polyline points="17 2 12 7 7 2"></polyline>
+            </svg>
+            VODランキング
+          </h1>
+          <p>各動画配信サービスの最新ランキング</p>
+        </div>
+        <button type="button" class="btn-settings" id="openSettingsBtn" aria-haspopup="dialog" aria-controls="settingsModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          VODランキング
-        </h1>
-        <p>各動画配信サービスの最新ランキング</p>
+          設定
+        </button>
       </div>
       <div class="check-status">
         <div class="last-checked-text">
-          最終チェック:<strong id="lastCheckedDisplay">未記録</strong>
+          <span>最終チェック:</span><strong id="lastCheckedDisplay">未記録</strong>
         </div>
         <button type="button" class="btn-refresh" id="updateCheckBtn" title="現在時刻で最終チェック日時を更新">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
             <path d="M21 3v5h-5"></path>
           </svg>
@@ -914,9 +1102,8 @@
             type="text"
             id="titleInput"
             class="input-field"
-            placeholder="作品タイトル（例：〇〇のシーズン2）"
+            placeholder="作品タイトル（例：地面師たち）"
             required
-            autocomplete="off"
           >
           <select id="serviceInput" class="input-field" aria-label="配信サービス">
             <option value="Netflix">Netflix</option>
@@ -931,34 +1118,79 @@
               type="text"
               id="noteInput"
               class="input-field"
-              placeholder="一言メモ（任意：第3話まで観た、週末に観るなど）"
-              autocomplete="off"
+              placeholder="一言メモ（任意：友達におすすめされた、週末に見る 等）"
             >
             <button type="submit" class="btn-add">追加</button>
           </div>
         </form>
 
-        <!-- フィルタータブ -->
         <div class="filter-tabs" role="tablist" aria-label="表示フィルター">
-          <button type="button" class="tab-btn active" data-filter="all" role="tab" aria-selected="true">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-filter="all">
             すべて<span class="tab-count" id="countAll">(0)</span>
           </button>
-          <button type="button" class="tab-btn" data-filter="unwatched" role="tab" aria-selected="false">
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="unwatched">
             未視聴<span class="tab-count" id="countUnwatched">(0)</span>
           </button>
-          <button type="button" class="tab-btn" data-filter="watched" role="tab" aria-selected="false">
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-filter="watched">
             視聴済み<span class="tab-count" id="countWatched">(0)</span>
           </button>
         </div>
 
-        <!-- メモ一覧 -->
         <ul id="memoList" class="memo-list"></ul>
       </section>
     </main>
 
     <footer>
-      ※ メモと最終チェック日時はお使いのブラウザ（localStorage）にのみ保存されます。
+      ※ 各ランキングのリンク先・表示内容は各配信サービスの仕様変更により変わる場合があります。
     </footer>
+  </div>
+
+  <!-- 設定・バックアップモーダル -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="settingsModalTitle" class="modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00B2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          設定・バックアップ
+        </h3>
+        <button type="button" class="btn-modal-close" id="closeSettingsBtn" aria-label="閉じる">&#x2715;</button>
+      </div>
+
+      <div class="modal-info-box">
+        <span>現在の「気になる作品メモ」</span>
+        <strong id="backupMemoCount">0 件</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-backup-save" id="exportBackupBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          バックアップを保存（保存先を指定）
+        </button>
+
+        <button type="button" class="btn-backup-restore" id="importBackupBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          バックアップから復元
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;">
+      </div>
+
+      <p class="modal-note">
+        ※ 気になる作品メモと最終チェック日時をJSONファイルとして保存します。<br>
+        ※ 保存先指定ダイアログに対応していないブラウザ（iPhone Safari等）では、そのままダウンロードフォルダ等へ保存されます。
+      </p>
+    </div>
   </div>
 
   <!-- トースト通知 -->
@@ -986,9 +1218,16 @@
       const searchVodBtns = document.querySelectorAll('[data-search-service]');
       const goToMemoBtn = document.getElementById('goToMemoBtn');
       const memoSection = document.getElementById('memoSection');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsModal = document.getElementById('settingsModal');
+      const backupMemoCount = document.getElementById('backupMemoCount');
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const importBackupBtn = document.getElementById('importBackupBtn');
+      const importFileInput = document.getElementById('importFileInput');
 
-      let currentFilter = 'all';
       let memos = loadMemos();
+      let currentFilter = 'all';
       let toastTimer = null;
 
       // 日時フォーマット（YYYY/MM/DD HH:MM）
@@ -1286,6 +1525,135 @@
       // 初期描画
       initLastChecked();
       renderMemos();
+
+      // ファイル名用 YYYYMMDD
+      function getDateStamp() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}${m}${day}`;
+      }
+
+      // モーダル開閉
+      function openSettingsModal() {
+        backupMemoCount.textContent = `${memos.length} 件`;
+        settingsModal.classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        settingsModal.classList.remove('open');
+      }
+
+      openSettingsBtn.addEventListener('click', openSettingsModal);
+      closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      settingsModal.addEventListener('click', e => {
+        if (e.target === settingsModal) {
+          closeSettingsModal();
+        }
+      });
+
+      // バックアップ保存（showSaveFilePicker 対応環境では保存先指定ダイアログを表示）
+      exportBackupBtn.addEventListener('click', async () => {
+        const lastChecked = (() => {
+          try {
+            return localStorage.getItem(STORAGE_KEY_CHECKED) || '';
+          } catch (e) {
+            return '';
+          }
+        })();
+
+        const backupData = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          lastChecked: lastChecked,
+          memos: memos
+        };
+
+        const jsonString = JSON.stringify(backupData, null, 2);
+        const fileName = `vod-ranking-backup-${getDateStamp()}.json`;
+
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [
+                {
+                  description: 'JSONファイル',
+                  accept: { 'application/json': ['.json'] }
+                }
+              ]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(jsonString);
+            await writable.close();
+            showToast('バックアップを保存しました');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              return;
+            }
+            console.warn('showSaveFilePicker に失敗したためダウンロードにフォールバックします:', err);
+          }
+        }
+
+        // フォールバック: 通常のダウンロード
+        try {
+          const blob = new Blob([jsonString], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('バックアップをダウンロードしました');
+        } catch (err) {
+          showToast('バックアップの保存に失敗しました');
+        }
+      });
+
+      // バックアップ復元
+      importBackupBtn.addEventListener('click', () => {
+        importFileInput.value = '';
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result));
+            if (!parsed || !Array.isArray(parsed.memos)) {
+              throw new Error('Invalid backup format');
+            }
+
+            memos = parsed.memos;
+            saveMemos();
+
+            if (typeof parsed.lastChecked === 'string' && parsed.lastChecked.trim() !== '') {
+              try {
+                localStorage.setItem(STORAGE_KEY_CHECKED, parsed.lastChecked);
+              } catch (storageErr) {
+                console.warn('最終チェック日時の保存に失敗しました:', storageErr);
+              }
+              lastCheckedDisplay.textContent = parsed.lastChecked;
+            }
+
+            backupMemoCount.textContent = `${memos.length} 件`;
+            renderMemos();
+            showToast(`バックアップを復元しました（${memos.length}件）`);
+            closeSettingsModal();
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
     })();
   </script>
 </body>
